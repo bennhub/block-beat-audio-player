@@ -109,7 +109,14 @@ document.addEventListener('DOMContentLoaded', function() {
         item.classList.add('active');
 
         currentTrackIndex = index;
-        audioPlayer.play();
+
+        // Wait for audio to be ready before playing
+        audioPlayer.addEventListener('canplay', function playWhenReady() {
+            audioPlayer.removeEventListener('canplay', playWhenReady);
+            audioPlayer.play().catch(function(error) {
+                console.log('Play failed:', error);
+            });
+        });
     }
 
     playlistItems.forEach((item, index) => {
