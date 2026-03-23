@@ -141,6 +141,26 @@ document.addEventListener('DOMContentLoaded', function() {
         playlistItems[0].classList.add('active');
     }
 
+    // Load durations for all tracks
+    function loadTrackDurations() {
+        playlistItems.forEach((item, index) => {
+            const audioSrc = item.getAttribute('data-src');
+            const tempAudio = new Audio(audioSrc);
+
+            tempAudio.addEventListener('loadedmetadata', function() {
+                const duration = formatTime(tempAudio.duration);
+                const durationSpan = item.querySelector('.track-duration');
+                if (durationSpan) {
+                    durationSpan.textContent = duration;
+                }
+                item.setAttribute('data-duration', duration);
+            });
+        });
+    }
+
+    // Load durations on page load
+    loadTrackDurations();
+
     // Share/Embed functionality
     const shareBtn = document.getElementById('shareBtn');
     const shareModal = document.getElementById('shareModal');
