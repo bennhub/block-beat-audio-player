@@ -143,6 +143,7 @@ document.addEventListener('DOMContentLoaded', function() {
             isLoadingTrack = false;
             audioPlayer.play().catch(function(error) {
                 console.log('Play failed:', error);
+                alert('Unable to play audio. This may be due to GitHub Pages not serving Git LFS files.');
             });
         };
 
@@ -153,6 +154,7 @@ document.addEventListener('DOMContentLoaded', function() {
             currentErrorListener = null;
             isLoadingTrack = false;
             console.log('Failed to load track:', source);
+            alert('Audio file failed to load. GitHub Pages cannot serve Git LFS files directly.');
         };
 
         audioPlayer.addEventListener('loadeddata', currentLoadListener);
