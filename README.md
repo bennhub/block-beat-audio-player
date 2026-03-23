@@ -1,4 +1,4 @@
-# Custom Audio Player
+# Beat Block Audio Player
 Welcome to the Custom Audio Player! This project features a fully functional audio player with therapeutic visual effects, playlist support, and immersive user experience.
 Built with vanilla JS, HTML5, and CSS.
 

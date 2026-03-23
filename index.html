@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Player with Playlist</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="title-container">
+            <h1 class="title">Beat Block | Audio Player</h1>
+        </div>
+        <div class="player-container">
+            <div class="player">
+                <div class="player-top">
+                    <div class="imgbx">
+                        <img id="albumArt" src="img/retro_sunset.jpeg" alt="Album Art">
+                    </div>
+
+                    <div class="player-right">
+                        <audio id="audioPlayer">
+                            <source src="audio/Hayes_Phase Two.mp3" type="audio/mpeg">
+                        </audio>
+
+                        <div class="audio-controls">
+                            <div class="control-buttons">
+                                <button id="playPauseBtn" class="control-btn">
+                                    <i class="fas fa-play"></i>
+                                </button>
+                                <div class="volume-control">
+                                    <i class="fas fa-volume-up"></i>
+                                    <input type="range" id="volumeSlider" min="0" max="1" step="0.1" value="1">
+                                </div>
+                            </div>
+
+                            <div class="progress-container">
+                                <div class="time-info">
+                                    <span id="currentTime">0:00</span>
+                                    <span id="duration">0:00</span>
+                                </div>
+                                <div class="progress-bar">
+                                    <div id="progressFill" class="progress-fill"></div>
+                                    <input type="range" id="progressBar" min="0" max="100" value="0">
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+
+                <div class="playlist-section">
+                    <h3 class="playlist-title">Tracklist</h3>
+                    <ul class="playlist">
+                        <li data-src="audio/Hayes_Phase Two.mp3" data-img="img/retro_sunset.jpeg" data-duration="3:42">
+                            <div class="track-info">
+                                <span class="track-number">01</span>
+                                <div class="track-details">
+                                    <span class="track-name">Phase Two</span>
+                                    <span class="track-duration">3:42</span>
+                                </div>
+                            </div>
+                            <div class="track-controls">
+                                <i class="fas fa-play track-play-icon"></i>
+                            </div>
+                        </li>
+                        <li data-src="audio/Hayes_beatific.mp3" data-img="img/octapus_chill.jpeg" data-duration="4:15">
+                            <div class="track-info">
+                                <span class="track-number">02</span>
+                                <div class="track-details">
+                                    <span class="track-name">Beatific</span>
+                                    <span class="track-duration">4:15</span>
+                                </div>
+                            </div>
+                            <div class="track-controls">
+                                <i class="fas fa-play track-play-icon"></i>
+                            </div>
+                        </li>
+                        <li data-src="audio/Hayes_mushi mellow.mp3" data-img="img/valley_moon.jpeg" data-duration="3:28">
+                            <div class="track-info">
+                                <span class="track-number">03</span>
+                                <div class="track-details">
+                                    <span class="track-name">Mushi Mellow</span>
+                                    <span class="track-duration">3:28</span>
+                                </div>
+                            </div>
+                            <div class="track-controls">
+                                <i class="fas fa-play track-play-icon"></i>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="social-media">
+                <a href="https://b-hayes.bandcamp.com" target="_blank"><i class="fab fa-bandcamp"></i></a>
+                <a href="https://www.instagram.com/ben.hayes.beats" target="_blank"><i class="fab fa-instagram"></i></a>
+                <button id="shareBtn" class="share-btn"><i class="fas fa-share-alt"></i></button>
+            </div>
+
+            <div class="footer-info">
+                <p>&copy; 2026 Design by Ben Hayes | <a href="https://hayzer.app" target="_blank">hayzer.app</a></p>
+            </div>
+        </div>
+
+        <!-- Share Modal -->
+        <div id="shareModal" class="share-modal">
+            <div class="share-modal-content">
+                <div class="share-header">
+                    <h3>Share BeatBlock Audio Player</h3>
+                    <button id="closeModal" class="close-btn">&times;</button>
+                </div>
+
+                <div class="share-options">
+                    <div class="embed-section">
+                        <label for="embedCode">Embed Code:</label>
+                        <textarea id="embedCode" readonly></textarea>
+                        <button id="copyEmbedBtn" class="copy-btn">Copy Embed Code</button>
+                    </div>
+
+                    <div class="share-url-section">
+                        <label for="shareUrl">Direct Link:</label>
+                        <input type="text" id="shareUrl" readonly>
+                        <button id="copyUrlBtn" class="copy-btn">Copy Link</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+    <script src="scripts.js"></script>
+</body>
+</html>
