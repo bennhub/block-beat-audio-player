@@ -19,6 +19,9 @@ document.addEventListener('DOMContentLoaded', function() {
     // State tracking
     let isPlaying = false;
     let currentTrackIndex = 0;
+    let isLoadingTrack = false;
+    let currentLoadListener = null;
+    let currentErrorListener = null;
 
     // Utility functions
     function formatTime(seconds) {
@@ -35,10 +38,14 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Play/Pause functionality
     playPauseBtn.addEventListener('click', function() {
+        if (isLoadingTrack) return; // Prevent interruption during track loading
+
         if (isPlaying) {
             audioPlayer.pause();
         } else {
-            audioPlayer.play();
+            audioPlayer.play().catch(function(error) {
+                console.log('Play failed from button:', error);
+            });
         }
     });
 
@@ -57,9 +64,11 @@ document.addEventListener('DOMContentLoaded', function() {
         isPlaying = false;
         updatePlayPauseButton();
 
-        // Auto-advance to next track
-        const nextIndex = (currentTrackIndex + 1) % playlistItems.length;
-        playTrack(nextIndex);
+        // Auto-advance to next track (with slight delay to prevent conflicts)
+        setTimeout(() => {
+            const nextIndex = (currentTrackIndex + 1) % playlistItems.length;
+            playTrack(nextIndex);
+        }, 100);
     });
 
     // Progress bar functionality
@@ -79,7 +88,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Seek functionality
     progressBar.addEventListener('input', function() {
-        if (audioPlayer.duration) {
+        if (audioPlayer.duration && !isLoadingTrack) {
             const seekTime = (this.value / 100) * audioPlayer.duration;
             audioPlayer.currentTime = seekTime;
         }
@@ -93,10 +102,25 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Playlist functionality
     function playTrack(index) {
+        if (isLoadingTrack) return; // Prevent multiple simultaneous loads
+
         const item = playlistItems[index];
         const source = item.getAttribute('data-src');
         const imgSrc = item.getAttribute('data-img');
         const currentSource = audioPlayer.querySelector('source');
+
+        isLoadingTrack = true;
+
+        // Clean up any existing listeners
+        if (currentLoadListener) {
+            audioPlayer.removeEventListener('loadeddata', currentLoadListener);
+        }
+        if (currentErrorListener) {
+            audioPlayer.removeEventListener('error', currentErrorListener);
+        }
+
+        // Pause current playback before switching
+        audioPlayer.pause();
 
         currentSource.src = source;
         albumArt.src = imgSrc;
@@ -110,13 +134,29 @@ document.addEventListener('DOMContentLoaded', function() {
 
         currentTrackIndex = index;
 
-        // Wait for audio to be ready before playing
-        audioPlayer.addEventListener('canplay', function playWhenReady() {
-            audioPlayer.removeEventListener('canplay', playWhenReady);
+        // Use loadeddata event which is more reliable than canplay
+        currentLoadListener = () => {
+            audioPlayer.removeEventListener('loadeddata', currentLoadListener);
+            audioPlayer.removeEventListener('error', currentErrorListener);
+            currentLoadListener = null;
+            currentErrorListener = null;
+            isLoadingTrack = false;
             audioPlayer.play().catch(function(error) {
                 console.log('Play failed:', error);
             });
-        });
+        };
+
+        currentErrorListener = () => {
+            audioPlayer.removeEventListener('loadeddata', currentLoadListener);
+            audioPlayer.removeEventListener('error', currentErrorListener);
+            currentLoadListener = null;
+            currentErrorListener = null;
+            isLoadingTrack = false;
+            console.log('Failed to load track:', source);
+        };
+
+        audioPlayer.addEventListener('loadeddata', currentLoadListener);
+        audioPlayer.addEventListener('error', currentErrorListener);
     }
 
     playlistItems.forEach((item, index) => {
@@ -134,11 +174,15 @@ document.addEventListener('DOMContentLoaded', function() {
                 break;
             case 'ArrowLeft':
                 e.preventDefault();
-                audioPlayer.currentTime = Math.max(0, audioPlayer.currentTime - 10);
+                if (!isLoadingTrack && audioPlayer.duration) {
+                    audioPlayer.currentTime = Math.max(0, audioPlayer.currentTime - 10);
+                }
                 break;
             case 'ArrowRight':
                 e.preventDefault();
-                audioPlayer.currentTime = Math.min(audioPlayer.duration, audioPlayer.currentTime + 10);
+                if (!isLoadingTrack && audioPlayer.duration) {
+                    audioPlayer.currentTime = Math.min(audioPlayer.duration, audioPlayer.currentTime + 10);
+                }
                 break;
         }
     });
@@ -150,7 +194,7 @@ document.addEventListener('DOMContentLoaded', function() {
 
     // Load durations for all tracks
     function loadTrackDurations() {
-        playlistItems.forEach((item, index) => {
+        playlistItems.forEach((item) => {
             const audioSrc = item.getAttribute('data-src');
             const tempAudio = new Audio(audioSrc);
 
@@ -161,6 +205,16 @@ document.addEventListener('DOMContentLoaded', function() {
                     durationSpan.textContent = duration;
                 }
                 item.setAttribute('data-duration', duration);
+
+                // Clean up temporary audio object
+                tempAudio.removeEventListener('loadedmetadata', arguments.callee);
+                tempAudio.src = '';
+            });
+
+            tempAudio.addEventListener('error', function() {
+                console.log('Failed to load duration for:', audioSrc);
+                tempAudio.removeEventListener('error', arguments.callee);
+                tempAudio.src = '';
             });
         });
     }
